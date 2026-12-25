@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools" tools:keep="@array/android_wear_capabilities">
+    <!-- Permet au téléphone de voir que Jarvis est sur la montre. -->
+    <string-array name="android_wear_capabilities" translatable="false">
+        <item>jarvis_montre</item>
+    </string-array>
+</resources>

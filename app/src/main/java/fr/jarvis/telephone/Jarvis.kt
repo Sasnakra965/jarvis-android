@@ -72,6 +72,19 @@ object Jarvis {
         return appel("${Prefs.jarvis(ctx)}/api/telephone/evenement", "POST", Prefs.jetonJarvis(ctx), "application/json", corps.size.toLong()) { it.write(corps) }
     }
 
+    /** Temps de réponse mesuré (fin de la phrase → début de la voix) : historique de l'appli, et Jarvis pour la médiane. */
+    fun mesure(ctx: Context, source: String, ms: Long, sortie: String) {
+        val quoi = if (source == "montre") "⌚" else "🎤"
+        Prefs.ajouterHistorique(ctx, "$quoi Réponse de Jarvis en ${ms / 100 / 10.0} s")
+        if (Prefs.jarvis(ctx).isEmpty()) return
+        val corps = JSONObject().put("source", source).put("premier_ms", ms).put("sortie", sortie).toString().toByteArray()
+        Thread {
+            runCatching {
+                appel("${Prefs.jarvis(ctx)}/api/voix/mesures", "POST", Prefs.jetonJarvis(ctx), "application/json", corps.size.toLong()) { it.write(corps) }
+            }
+        }.start()
+    }
+
     /** La voix de Jarvis (Piper) pour un texte : fichier WAV dans le cache, null si Jarvis ou Piper ne répond pas. */
     fun parole(ctx: Context, texte: String): java.io.File? = runCatching {
         if (Prefs.jarvis(ctx).isEmpty()) return null

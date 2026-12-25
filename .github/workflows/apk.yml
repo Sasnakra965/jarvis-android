@@ -1,11 +1,12 @@
-# Compile l'appli Jarvis et publie l'APK signé dans une Release GitHub.
+# Compile l'appli Jarvis (téléphone et montre) et publie les APK signés dans une Release GitHub.
+# Sur une branche claude/** : tout est compilé et testé, mais rien n'est publié (APK dans les « artifacts »).
 # Lien direct, toujours vers la dernière version :
 #   https://github.com/<compte>/jarvis-android/releases/latest/download/jarvis.apk
 name: APK
 
 on:
   push:
-    branches: [main]
+    branches: [main, "claude/**"]
   workflow_dispatch:
 
 permissions:
@@ -45,13 +46,31 @@ jobs:
         run: |
           gradle assembleRelease --no-daemon
           cp app/build/outputs/apk/release/app-release.apk jarvis.apk
+          cp montre/build/outputs/apk/release/montre-release.apk jarvis-montre.apk
+
+      - name: Même signature sur le téléphone et la montre (sinon ils ne se parlent pas)
+        run: |
+          outil=$(ls -d "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -1)
+          empreinte() { "$outil" verify --print-certs "$1" | grep -m1 'SHA-256 digest'; }
+          empreinte jarvis.apk
+          test -n "$(empreinte jarvis.apk)" && test "$(empreinte jarvis.apk)" = "$(empreinte jarvis-montre.apk)"
+
+      - uses: actions/upload-artifact@v4
+        if: github.ref != 'refs/heads/main'
+        with:
+          name: jarvis-essai
+          path: "*.apk"
 
       - uses: softprops/action-gh-release@v2
+        if: github.ref == 'refs/heads/main'
         with:
           tag_name: v1.${{ github.run_number }}
           name: Jarvis 1.${{ github.run_number }}
           body: |
             Sur le téléphone : ouvrir ce lien et installer **jarvis.apk**.
+            Sur la montre : voir « Installer sur la montre » dans le README (**jarvis-montre.apk**).
             ${{ github.event.head_commit.message }}
-          files: jarvis.apk
+          files: |
+            jarvis.apk
+            jarvis-montre.apk
           make_latest: true

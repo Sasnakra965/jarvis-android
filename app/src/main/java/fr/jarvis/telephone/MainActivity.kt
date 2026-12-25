@@ -39,6 +39,7 @@ class MainActivity : Activity() {
     private lateinit var reveils: TextView
     private lateinit var historique: TextView
     private lateinit var lienJarvis: TextView
+    private lateinit var etatMontre: TextView
     private val ui = Handler(Looper.getMainLooper())
     private val rafraichir = object : Runnable {
         override fun run() {
@@ -78,6 +79,11 @@ class MainActivity : Activity() {
         lienJarvis = TextView(this).apply { textSize = 15f }
         col.addView(lienJarvis)
         col.addView(bouton("Lier à Jarvis (scanner le QR code)") { scannerQr() })
+
+        col.addView(titre("Parler à Jarvis"))
+        etatMontre = TextView(this).apply { textSize = 15f }
+        col.addView(etatMontre)
+        col.addView(bouton("🎤 Parler maintenant") { startActivity(VoixActivity.intention(this)) })
 
         col.addView(titre("Lecture vocale"))
         col.addView(Switch(this).apply {
@@ -151,6 +157,7 @@ class MainActivity : Activity() {
     override fun onResume() {
         super.onResume()
         majAutorisations()
+        Relais.etat(this) { etatMontre.text = it }
         // Appli liée avant le chiffrement des messages : on récupère la clé une fois.
         if (Prefs.jetonJarvis(this).isNotEmpty() && Prefs.cleNtfy(this).isEmpty()) {
             Thread { runCatching { Jarvis.recupererCle(this) } }.start()
@@ -227,6 +234,9 @@ class MainActivity : Activity() {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
                 startActivity(Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM, Uri.parse("package:$packageName")))
             }
+        }
+        ligne("micro (parler à Jarvis)", Envois.autorise(this, Manifest.permission.RECORD_AUDIO)) {
+            requestPermissions(arrayOf(Manifest.permission.RECORD_AUDIO), 4)
         }
         ligne("envoyer des SMS et lire les contacts (messages de Jarvis)",
             Envois.autorise(this, Manifest.permission.SEND_SMS) && Envois.autorise(this, Manifest.permission.READ_CONTACTS)) {

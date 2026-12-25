@@ -6,6 +6,7 @@ import android.app.NotificationManager
 import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
+import android.graphics.drawable.Icon
 import android.media.AudioAttributes
 import android.media.RingtoneManager
 import android.net.Uri
@@ -104,6 +105,7 @@ object Notifs {
             .setContentTitle("Jarvis")
             .setContentText(etat)
             .setContentIntent(ouvrirAppli(ctx))
+            .addAction(Notification.Action.Builder(Icon.createWithResource(ctx, R.drawable.ic_micro), "Parler", VoixActivity.enAttente(ctx)).build())
             .setOngoing(true)
             .build()
 }

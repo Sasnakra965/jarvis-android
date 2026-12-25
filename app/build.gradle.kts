@@ -46,6 +46,9 @@ android {
 }
 
 dependencies {
+    implementation(project(":commun"))
+    // Échanges avec la montre (Wearable Data Layer).
+    implementation("com.google.android.gms:play-services-wearable:19.0.0")
     // Lecture du QR code de Jarvis (« Lier à Jarvis ») par les services Google : sans autorisation caméra.
     implementation("com.google.android.gms:play-services-code-scanner:16.1.0")
     testImplementation("junit:junit:4.13.2")
