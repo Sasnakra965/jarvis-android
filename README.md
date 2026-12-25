@@ -15,11 +15,45 @@ via [ntfy](https://ntfy.sh), sans MacroDroid ni Chrome :
   plusieurs photos (diaporama, vitesse au choix) ou une vidéo sur l'écran choisi. L'appli se lie une fois à Jarvis
   avec « Lier à Jarvis » en scannant le QR code de Jarvis › Téléphone (elle reçoit son propre jeton d'appareil).
 
+- **parler à Jarvis**, même téléphone verrouillé (`VoixActivity`) : icône « Parler à Jarvis », tuile des réglages rapides,
+  bouton de la notification permanente ou appui long d'un casque. Le micro s'ouvre tout de suite, la réponse est lue phrase
+  par phrase, puis le micro se rouvre jusqu'au silence ou à « Stop » ;
+- **montre Wear OS** (module `:montre`) : pareil depuis le poignet, téléphone en poche. Tuile et raccourci de cadran.
+
 ## Installer
 
 Sur le téléphone, ouvrir **https://github.com/Sasnakra965/jarvis-android/releases/latest/download/jarvis.apk**,
 installer (autoriser « sources inconnues » pour le navigateur la première fois), ouvrir Jarvis,
 renseigner le **sujet** (le même que `NTFY_TOPIC` dans le `.env` de Jarvis) puis accorder les autorisations listées.
+
+## Installer sur la montre
+
+Il faut d'abord la dernière version de l'appli sur le téléphone, liée à Jarvis, et le cerveau vocal sur le PC de Jarvis
+(`voix/cerveau/installer.sh` dans jarvis-assistant).
+
+1. Montre : *Paramètres › À propos de la montre › Infos logiciel*, toucher 7 fois « Version du logiciel ».
+2. Montre : *Paramètres › Options de développement* : activer « Débogage ADB », puis « Débogage sans fil ».
+3. Sur un ordinateur du même Wi-Fi (le PC de Jarvis convient) :
+
+```bash
+curl -fsSLO https://github.com/Sasnakra965/jarvis-android/raw/main/installer-montre.sh && bash installer-montre.sh
+```
+
+Le script demande le code et les adresses affichés par la montre, puis installe. Mise à jour : relancer la même commande.
+
+## Parler à Jarvis : le trajet
+
+```
+montre ──(Bluetooth, Data Layer)──► téléphone ──(HTTPS, Tailscale)──► Jarvis /api/voix/flux ──► claude -p sur le PC
+```
+
+- `:commun` : `Dialogue` (déroulé, testé sans Android), `Ecoute` (transcription du système, en français), `Voix`.
+- Qui lit : la montre si des écouteurs lui sont connectés ; sinon le téléphone s'il a des écouteurs Bluetooth ; sinon le
+  haut-parleur de la montre. Depuis le téléphone, c'est toujours le téléphone.
+- SMS, WhatsApp, appels : Jarvis ne garde qu'un brouillon ; il ne part qu'après « oui » ou le bouton « Envoyer ».
+- Temps de réponse (fin de la phrase → début de la voix) : affiché sur la montre, dans l'historique de l'appli et dans
+  `GET /api/voix/mesures` de Jarvis.
+- La montre et le téléphone doivent avoir le même `applicationId` et la même signature (vérifié par GitHub Actions).
 
 ## Format des messages
 
@@ -54,6 +88,6 @@ Le sujet fait office de mot de passe : quiconque le connaît peut envoyer des me
 
 ## Développer
 
-Kotlin, API Android seules, plus le lecteur de QR code des services Google (`play-services-code-scanner`). `gradle assembleRelease` (Gradle 8.11, JDK 17, SDK 35).
+Kotlin, API Android seules, plus les services Google (lecteur de QR code, Wearable Data Layer) et, sur la montre, les bibliothèques `androidx.wear` de la tuile et du cadran. `gradle assembleRelease` (Gradle 8.11, JDK 17, SDK 35).
 Chaque push sur `main` compile, teste, signe et publie une Release (`.github/workflows/apk.yml`) ;
 secrets du dépôt : `KEYSTORE_B64`, `KEYSTORE_PASSWORD`, `KEY_PASSWORD`, `KEY_ALIAS`.

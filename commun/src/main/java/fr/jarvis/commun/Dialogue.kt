@@ -124,7 +124,7 @@ class Dialogue(
             }
 
             override fun entendu(texte: String) {
-                if (t == tour) entendu(texte.trim())
+                if (t == tour) this@Dialogue.entendu(texte.trim())
             }
 
             override fun rien() {
